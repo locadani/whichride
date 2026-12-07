@@ -35,7 +35,7 @@ tower = { version = "0.5.3", default-features = false, features = ["util"] }
 tower-http = { version = "0.7.1", features = ["catch-panic", "fs", "limit", "request-id", "set-status", "trace"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["ansi", "env-filter", "fmt"] }
-uniffi = "0.32.2"
+uniffi = "0.33.0"
 url = "2"
 uuid = { version = "1", features = ["serde", "v4"] }
 wasm-bindgen = "0.2.129"
