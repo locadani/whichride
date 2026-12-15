@@ -4,7 +4,11 @@ plugins {
 
 android {
     namespace = "io.github.locadani.whichride.core"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     ndkVersion = libs.versions.ndk.get()
     defaultConfig {
         minSdk = 26

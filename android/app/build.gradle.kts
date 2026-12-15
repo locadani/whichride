@@ -43,7 +43,11 @@ logger.lifecycle(
 
 android {
     namespace = "io.github.locadani.whichride"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     defaultConfig {
         applicationId = "io.github.locadani.whichride" // decision 41; never changes
         minSdk = 26
