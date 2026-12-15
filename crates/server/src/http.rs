@@ -6,7 +6,10 @@ use reqwest::redirect::Policy;
 
 fn install_crypto_provider() {
     // Fails only if a provider is already installed, which is fine.
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    // rustls deprecated the ring provider (no post-quantum algorithms), but sqlx is pinned to
+    // ring, so we stay on it for now; revisit when sqlx can use another provider.
+    #[allow(deprecated)]
+    let _ =rustls::crypto::ring::default_provider().install_default();
 }
 
 pub fn client(timeout: Duration) -> reqwest::Client {
