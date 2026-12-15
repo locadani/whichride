@@ -26,6 +26,9 @@ allow = [
     # Mozilla CA root certificate data (webpki-roots), permissive
     "CDLA-Permissive-2.0",
 ]
+# aws-lc-sys (the rustls crypto provider) bundles AWS-LC, which carries the OpenSSL licence.
+# Permissive, but binaries we distribute must reproduce its notice.
+exceptions = [{ allow = ["OpenSSL"], crate = "aws-lc-sys" }]
 
 [bans]
 multiple-versions = "warn"
