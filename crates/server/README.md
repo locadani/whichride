@@ -76,7 +76,7 @@ Copy `.env.example` to `.env` (git-ignored). The server reads only the environme
 | `DATABASE_URL` | every command except `check-routing` | Postgres connection string |
 | `BIND_ADDR` | no | Listen address, default `127.0.0.1:8080` |
 | `ORS_API_KEY` | `serve`, `check-routing` | OpenRouteService key (free from openrouteservice.org) |
-| `ORS_BASE_URL` | no | Override of `https://api.openrouteservice.org` |
+| `ORS_BASE_URL` | no | Override of `https://api.heigit.org` |
 | `PLAY_INTEGRITY` | no | `google` (default) or `off`; `off` is refused on Cloud Run |
 | `ANDROID_PACKAGE` | `serve`, unless `PLAY_INTEGRITY=off` | Android application ID checked in integrity verdicts |
 | `RUST_LOG` | no | Log filter, e.g. `info`; `reqwest`, `hyper` and `hyper_util` are always off |

@@ -57,12 +57,12 @@ async fn search_logs_are_clean(endpoint: &str, upstream: &str) {
 
 #[tokio::test]
 async fn geocoding_near_the_user_logs_no_location() {
-    search_logs_are_clean("/v1/geocode", "/geocode/search").await;
+    search_logs_are_clean("/v1/geocode", "/pelias/v1/search").await;
 }
 
 #[tokio::test]
 async fn autocomplete_near_the_user_logs_no_location() {
-    search_logs_are_clean("/v1/autocomplete", "/geocode/autocomplete").await;
+    search_logs_are_clean("/v1/autocomplete", "/pelias/v1/autocomplete").await;
 }
 
 #[tokio::test]
@@ -116,7 +116,7 @@ async fn routing_logs_contain_no_location() {
     };
     let token = app.register().await;
     Mock::given(method("POST"))
-        .and(path("/v2/directions/driving-car"))
+        .and(path("/openrouteservice/v2/directions/driving-car"))
         .respond_with(
             ResponseTemplate::new(200).set_body_json(
                 json!({"routes": [{"summary": {"distance": 1.0, "duration": 1.0}}]}),

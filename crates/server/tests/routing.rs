@@ -18,7 +18,7 @@ fn route_body() -> serde_json::Value {
 
 async fn mock_route(app: &TestApp, response: ResponseTemplate) {
     Mock::given(method("POST"))
-        .and(path("/v2/directions/driving-car"))
+        .and(path("/openrouteservice/v2/directions/driving-car"))
         .and(header("authorization", "test-key"))
         .and(body_json(
             json!({"coordinates": [[13.413_214_7, 52.521_918_4], [13.369_419_5, 52.525_083_9]]}),
@@ -168,7 +168,7 @@ async fn geocoding_returns_places_near_the_user() {
     };
     let token = app.register().await;
     Mock::given(method("GET"))
-        .and(path("/geocode/search"))
+        .and(path("/pelias/v1/search"))
         .and(header("authorization", "test-key"))
         .and(query_param("text", "Alexanderplatz"))
         .and(query_param("boundary.country", "DE"))
@@ -196,7 +196,7 @@ async fn autocomplete_uses_its_own_endpoint() {
     };
     let token = app.register().await;
     Mock::given(method("GET"))
-        .and(path("/geocode/autocomplete"))
+        .and(path("/pelias/v1/autocomplete"))
         .and(query_param("text", "Alexan"))
         .respond_with(ResponseTemplate::new(200).set_body_json(features()))
         .expect(1)
@@ -225,8 +225,8 @@ async fn search_text_must_be_short_and_not_blank() {
 #[tokio::test]
 async fn search_upstream_trouble_means_route_service_busy() {
     for (endpoint, upstream_path) in [
-        ("/v1/geocode", "/geocode/search"),
-        ("/v1/autocomplete", "/geocode/autocomplete"),
+        ("/v1/geocode", "/pelias/v1/search"),
+        ("/v1/autocomplete", "/pelias/v1/autocomplete"),
     ] {
         for upstream in [
             ResponseTemplate::new(429),

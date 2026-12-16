@@ -13,7 +13,7 @@ use crate::db;
 use crate::expand::Expander;
 use crate::integrity::{GoogleIntegrity, Integrity};
 use crate::limits::RateLimits;
-use crate::ors::Ors;
+use crate::ors::{Ors, SearchKind};
 use crate::owner;
 use crate::state::AppState;
 
@@ -173,11 +173,21 @@ pub async fn check_routing() -> anyhow::Result<()> {
     let ors = Ors::new(url::Url::parse(&base)?, key.trim().to_owned());
     let from = Coordinate::new(CHECK_FROM.0, CHECK_FROM.1)?;
     let to = Coordinate::new(CHECK_TO.0, CHECK_TO.1)?;
-    match ors.route(from, to).await {
-        Ok(trip) => {
-            println!("routing ok: {} m, {} s", trip.metres, trip.seconds);
-            Ok(())
-        }
-        Err(error) => anyhow::bail!("routing failed: {error:?}"),
+    let trip = ors
+        .route(from, to)
+        .await
+        .map_err(|error| anyhow::anyhow!("routing failed: {error:?}"))?;
+    println!("routing ok: {} m, {} s", trip.metres, trip.seconds);
+    for (name, kind) in [
+        ("geocode", SearchKind::Geocode),
+        ("autocomplete", SearchKind::Autocomplete),
+    ] {
+        let places = ors
+            .search(kind, "Alexanderplatz", None)
+            .await
+            .map_err(|error| anyhow::anyhow!("{name} failed: {error:?}"))?;
+        anyhow::ensure!(!places.is_empty(), "{name} returned no places");
+        println!("{name} ok: {} places", places.len());
     }
+    Ok(())
 }
