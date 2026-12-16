@@ -109,7 +109,7 @@ impl Ors {
     pub async fn route(&self, from: Coordinate, to: Coordinate) -> Result<Trip, OrsError> {
         let url = self
             .base
-            .join("v2/directions/driving-car")
+            .join("openrouteservice/v2/directions/driving-car")
             .map_err(|_| OrsError::Unavailable)?;
         let body = serde_json::json!({
             "coordinates": [
@@ -139,8 +139,8 @@ impl Ors {
         near: Option<Coordinate>,
     ) -> Result<Vec<Place>, OrsError> {
         let path = match kind {
-            SearchKind::Geocode => "geocode/search",
-            SearchKind::Autocomplete => "geocode/autocomplete",
+            SearchKind::Geocode => "pelias/v1/search",
+            SearchKind::Autocomplete => "pelias/v1/autocomplete",
         };
         let url = self.base.join(path).map_err(|_| OrsError::Unavailable)?;
         let mut query = vec![

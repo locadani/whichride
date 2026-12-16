@@ -53,7 +53,7 @@ impl fmt::Debug for ServeConfig {
 
 impl ServeConfig {
     pub const DEFAULT_BIND_ADDR: &str = "127.0.0.1:8080";
-    pub const DEFAULT_ORS_BASE_URL: &str = "https://api.openrouteservice.org";
+    pub const DEFAULT_ORS_BASE_URL: &str = "https://api.heigit.org";
 
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<ServeConfig, ConfigError> {
         let get = |name: &str| get(name).filter(|value| !value.trim().is_empty());
@@ -151,10 +151,7 @@ mod tests {
     fn defaults() {
         let config = ServeConfig::from_lookup(lookup(MINIMAL)).unwrap();
         assert_eq!(config.bind_addr, "127.0.0.1:8080".parse().unwrap());
-        assert_eq!(
-            config.ors_base_url.as_str(),
-            "https://api.openrouteservice.org/"
-        );
+        assert_eq!(config.ors_base_url.as_str(), "https://api.heigit.org/");
         assert_eq!(config.ors_api_key, "key");
         assert_eq!(
             config.integrity,
