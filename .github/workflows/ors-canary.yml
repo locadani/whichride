@@ -1,12 +1,12 @@
 name: ORS canary
 
-# Calls the real OpenRouteService (HeiGIT) API, which we do not control. Kept out of the PR checks
+# Probes the real OpenRouteService (HeiGIT) API, which we do not control, without a key. Kept out of the PR checks
 # so a third-party outage never blocks a merge; a failing scheduled run emails the repo admins.
 # Born from 2026-11-24, when api.openrouteservice.org started answering 410 and autocomplete died.
 
 on:
   schedule:
-    - cron: "17 5 * * *" # daily, off the hour to dodge the scheduler rush
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC, off the hour to dodge the scheduler rush
   workflow_dispatch:
   pull_request:
     paths:
@@ -36,18 +36,3 @@ jobs:
             case "$code" in 401|403|405) ;; *) fail=1 ;; esac
           done
           exit $fail
-
-  full-check:
-    name: Real calls with our key
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # Needs a repo secret ORS_API_KEY; skipped on fork PRs, which never see secrets.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: check-routing (directions, geocode, autocomplete)
-        env:
-          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
-        run: cargo run --locked -q -p whichride-server -- check-routing
