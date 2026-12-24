@@ -1,37 +1,50 @@
 version: 2
+
+# One weekly pull request for every ecosystem. The main ruleset requires branches to be up to
+# date, so each separate pull request costs another update and another full round of checks.
+#
+# An "ecosystem" is one kind of dependency (cargo, npm, ...). Each entry below joins the shared
+# group with `multi-ecosystem-group`, so their updates arrive together instead of one pull
+# request per ecosystem. `patterns: ["*"]` includes all of that ecosystem's dependencies.
+multi-ecosystem-groups:
+  all-dependencies:
+    schedule:
+      interval: weekly
+
 updates:
   - package-ecosystem: cargo
     directory: /
-    schedule:
-      interval: weekly
-    groups:
-      rust-dependencies:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
   - package-ecosystem: npm
     directory: /design
-    schedule:
-      interval: weekly
-    groups:
-      design-dependencies:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
   - package-ecosystem: npm
     directory: /web
-    schedule:
-      interval: weekly
-    groups:
-      # Majors get their own PR, so one that breaks (TypeScript 7 before @astrojs/check
-      # accepted it) can't hold back the rest.
-      web-dependencies:
-        patterns: ["*"]
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+    ignore:
+      # @astrojs/check does not accept TypeScript 7 yet, and in a shared pull request that
+      # failure would hold back every other update. Remove once it does.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: gradle
     directory: /android
-    schedule:
-      interval: weekly
-    groups:
-      android-dependencies:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+  - package-ecosystem: docker
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
+  - package-ecosystem: terraform
+    directories:
+      - /infra/bootstrap
+      - /infra/prod
+      - /infra/modules/cloud-run-app
+    patterns: ["*"]
+    multi-ecosystem-group: all-dependencies
